@@ -73,7 +73,8 @@ LIBRARIES = {'Phylogenetics': GITHUB + 'lean4-phylogenetics/blob/',
              'PhyloNetwork': GITHUB + 'lean4-phylo-network/blob/',
              'TreeOfBlobs': GITHUB + 'lean4-phylo-tree-of-blobs/blob/',
              'Allman2023': GITHUB + 'lean4-allman2023/blob/',
-             'Tinnik': GITHUB + 'lean4-tinnik/blob/'}
+             'Tinnik': GITHUB + 'lean4-tinnik/blob/',
+             'Kane2017': GITHUB + 'lean4-kane2017/blob/'}
 # ---------------------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent.parent

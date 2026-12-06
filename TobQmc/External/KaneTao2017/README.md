@@ -1,21 +1,14 @@
 # Kane, Tao 2017: a bound on partitioning clusters
 
-Source: D. Kane, T. Tao, *A bound on partitioning clusters*, Electron. J. Combin. 24 (2017), P2.31, <https://doi.org/10.37236/6797>, read in its arXiv TeX (1702.00912v2).
+Source: D. Kane, T. Tao, *A bound on partitioning clusters*, Electron. J. Combin. 24 (2017), P2.31, <https://doi.org/10.37236/6797>, read in its arXiv TeX (1702.00912v2). It is a paper of the hub lean4-phylo-species-tree, formalized in its own repository, [lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017), which this repository requires; its [report](https://github.com/formal-phylogenetics/lean4-kane2017/blob/main/docs/Kane2017/REPORT.md) is the audit of the source.
 
-Used by ASTRAL-III (Zhang, Rabiee, Sayyari, Mirarab 2018, read in Europe PMC, PMC5998893) for the `1.726` of its running time, which TOB-QMC quotes.
+ASTRAL-III (Zhang, Rabiee, Sayyari, Mirarab 2018, read in Europe PMC, PMC5998893) uses its Theorem 1 for the `1.726` of its running time, which TOB-QMC quotes: the steps of ASTRAL's dynamic program on a set `X` of clusters are triples `(A₁, A₂, A)` of `X` with `A = A₁ ⊎ A₂`, at most `|X|^(3/p)` of them, with `p = log₃(27/4)` and `3/p = 1.72598...`.
 
-## What is formalized (`PartitioningClusters.lean`)
+Each result that the proofs here use is stated in [`PartitioningClusters.lean`](PartitioningClusters.lean), in the namespace `External.KaneTao2017`, in the source's terms, for finite sets (`Finset α`), and proved in lean4-kane2017, from the theorem named below. Theorem 1 carries the label of its row in lean4-kane2017's routes file, prefixed by `kane2017:`, and has the same row, with `proved = 0`, in [`docs/TobQmc/paper_routes.tsv`](../../../docs/TobQmc/paper_routes.tsv).
 
-* Theorem 1, the bound: [`theorem1`](PartitioningClusters.lean#L974), [`card_triples_le`](PartitioningClusters.lean#L965) (for three families, the source's second remark), [`card_triples_le_rpow`](PartitioningClusters.lean#L985) (the exponent `1.726`, by [`three_div_p_le`](PartitioningClusters.lean#L119)).
-* The inequality (abc): [`elementary_inequality`](PartitioningClusters.lean#L567).
+| Statement | Label | Where the paper uses it | Proved from |
+| --- | --- | --- | --- |
+| [`theorem1`](PartitioningClusters.lean#L46): Theorem 1 for a finite collection `X` of finite sets, `\|{(A₁, A₂, A) ∈ X³ : A = A₁ ⊎ A₂}\| ≤ \|X\|^(3/p)`, the triples being `triples X X X` ([`mem_triples`](PartitioningClusters.lean#L39)) | `kane2017:main:indicator` (Theorem 1 for subsets of a finite set) | ASTRAL-III's Theorem 1, through the count of the steps of its dynamic program ([`TobQmc.astralSteps_le`](../../Algorithms/RunningTime.lean#L227), [`TobQmc.astralOperations_le`](../../Algorithms/RunningTime.lean#L364)) | [`Kane2017.theorem1_finset`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/8f60e69082d39537fbf164f98dae9b15db8ccf13/Kane2017/Section1/Theorem1.lean#L177), by the source's argument: its Theorem 2, the convolution estimate, applied to indicator functions |
+| [`three_div_p_le`](PartitioningClusters.lean#L28), [`card_triples_le_rpow`](PartitioningClusters.lean#L51): `3/p ≤ 1.726`, so the bound in the form that ASTRAL-III prints, `\|X\|^1.726` | none | the same | [`Kane2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/8f60e69082d39537fbf164f98dae9b15db8ccf13/Kane2017/Section1/Theorem1.lean#L196), and [`theorem1`](PartitioningClusters.lean#L46) |
 
-## Departures from the source's proof
-
-* Induction on one element at a time, on sets, in place of tensorizing a convolution inequality for functions in blocks of coordinates. The source then applies that to indicator functions, so no function is needed here.
-* **(abc).** The source proves it by compactness and critical points, with a small unspecified `ε`, and numerically: a root `u = 10.70297...`, at which the function has the value `0.040307...`. Here it is derived from [`sum_psi_nonneg`](PartitioningClusters.lean#L514) by Gibbs' inequality. The latter is
-  `ψ(a) + ψ(b) + ψ(c) ≥ 0` on the simplex, `ψ(t) = (p-1) t log t - (1-t) log(1-t)`, equivalently `p H(π) ≤ ∑ h(π_i)`. The function `ψ` is convex on `[0, (p-1)/p]`, which reduces the case of the two smaller entries there to the line `g(ε) = ψ(1-2ε) + 2ψ(ε)`. There the second derivative has the sign of
-  `(p-2) + (3-p) ε`, so `g` is concave then convex, with `g(0) = 0` and a double zero at `1/3`: no number is needed. Numerical bounds on `log 2`, `log 3` are used only when the second entry is past `(p-1)/p`, where the sum is above `0.02`.
-
-## What is left out
-
-That the exponent cannot be improved. Neither TOB-QMC nor ASTRAL-III uses it. Its Theorem 3 on additive energy and the extension to `k` parts. The reduction to finite sets: sets here are `Finset α`.
+The exponent `p` is lean4-kane2017's [`Kane2017.p`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/8f60e69082d39537fbf164f98dae9b15db8ccf13/Kane2017/Section1/Defs.lean#L28), and `triples X X X` its `Kane2017.partitionTriples X`, by definition. The source's other results, which TOB-QMC does not use (Theorem 1 for sets that may be infinite, the sharpness of the exponent, inequality (4), the extension to `k` parts, the bound on additive energy), are formalized in lean4-kane2017.

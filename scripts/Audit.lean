@@ -5,13 +5,14 @@ public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `TobQmc/`
 -- (`Basic/`, `External/` and the paper's library), the paper's Solution in `palomar/`, and every
--- module of the libraries `Phylogenetics`, `PhyloNetwork`, `TreeOfBlobs`, `Allman2023` and `Tinnik`
--- that this repository requires, but no Challenge, which holds a copy of the paper's definitions.
--- Generate the lines with
+-- module of the libraries `Phylogenetics`, `PhyloNetwork`, `TreeOfBlobs`, `Allman2023`, `Tinnik`,
+-- `Kane2017` and `PhyloSpeciesTree` that this repository requires, but no Challenge, which holds a
+-- copy of the paper's definitions. Generate the lines with
 --   { find TobQmc -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 -- and the same `find` in `.lake/packages/Phylogenetics`, `.lake/packages/PhyloNetwork`,
--- `.lake/packages/TreeOfBlobs`, `.lake/packages/Allman2023` and `.lake/packages/Tinnik`.
+-- `.lake/packages/TreeOfBlobs`, `.lake/packages/Allman2023`, `.lake/packages/Tinnik` and
+-- `.lake/packages/Kane2017`; `PhyloSpeciesTree` has the one module `PhyloSpeciesTree`, its root.
 import all TobQmc.Algorithms.Counts
 import all TobQmc.Algorithms.Implementation
 import all TobQmc.Algorithms.RunningTime
@@ -344,17 +345,45 @@ import all Tinnik.External.Allman2023.Algorithm
 import all Tinnik.External.Allman2023.CFDetectable
 import all Tinnik.External.Allman2023.Rule
 import all Tinnik.External.StudierKeppler1988.Lemma
+import all Kane2017.Basic.Numerics
+import all Kane2017.Defs
+import all Kane2017.External.Young.Young
+import all Kane2017.Section1.Clusters
+import all Kane2017.Section1.Convolution
+import all Kane2017.Section1.Cube
+import all Kane2017.Section1.Defs
+import all Kane2017.Section1.Entropy
+import all Kane2017.Section1.Exponent
+import all Kane2017.Section1.Numerics
+import all Kane2017.Section1.OneDimBoundary
+import all Kane2017.Section1.OneDimEntropy
+import all Kane2017.Section1.OneDimInterior
+import all Kane2017.Section1.OneDimPaper
+import all Kane2017.Section1.Remark3
+import all Kane2017.Section1.RemarkK.Basic
+import all Kane2017.Section1.RemarkK.Conv
+import all Kane2017.Section1.RemarkK.OneDim
+import all Kane2017.Section1.Sharpness
+import all Kane2017.Section1.Stirling
+import all Kane2017.Section1.Theorem1
+import all Kane2017.Section2.Elementary
+import all Kane2017.Section2.Energy
+import all Kane2017.Section2.Lemma8
+import all Kane2017.Section2.Numerics
+import all Kane2017.Section2.Remark9
+import all PhyloSpeciesTree
 
 /-!
 # Axiom and dependency audit
 
 Run with `lake env lean -Dlinter.deprecated.module=false scripts/Audit.lean` after `lake build` and
-`lake build Phylogenetics PhyloNetwork TreeOfBlobs Allman2023 Tinnik`.
+`lake build Phylogenetics PhyloNetwork TreeOfBlobs Allman2023 Tinnik Kane2017 PhyloSpeciesTree`.
 
 For every numbered result of the paper, this prints the axioms it depends on and the results from
 prior work that it uses (`External/`, and the cited results that the libraries prove). It then
 checks every declaration of the library, those of the libraries `Phylogenetics`, `PhyloNetwork`,
-`TreeOfBlobs`, `Allman2023` and `Tinnik` included, and the theorems that Palomar's comparator checks.
+`TreeOfBlobs`, `Allman2023`, `Tinnik`, `Kane2017` and `PhyloSpeciesTree` included, and the theorems
+that Palomar's comparator checks.
 The run fails if any of them depends on an axiom other than Lean's standard `propext`,
 `Classical.choice` and `Quot.sound` (a `sorry` shows up as the axiom `sorryAx`). Its table of
 results is the source of the report's dependency table.
@@ -380,8 +409,9 @@ open Lean Elab Command
 namespace Audit
 
 /-- The results from prior work, with a short label: the theorems stated in `External/` (those of
-Allman et al. 2023 and of TINNiK proved from lean4-allman2023 and lean4-tinnik), and those that the
-libraries this repository requires prove. The traversal stops at them. -/
+Allman et al. 2023, of TINNiK and of Kane and Tao 2017 proved from lean4-allman2023, lean4-tinnik and
+lean4-kane2017), and those that the libraries this repository requires prove. The traversal stops at
+them. -/
 meta def externalResults : List (String × Name) :=
   [("Allman et al. 2023, Corollary 1, as CF-detectability", `External.Allman2023.cfDetectable_generic),
    ("Allman et al. 2023, the reduction of part (b) of the proof of Theorem 1", `External.Allman2023.exists_reduction),
@@ -466,9 +496,7 @@ meta def sourceResults : List (String × Name) :=
    ("Huber et al. 2025, Theorem 5.1", `External.HuberEtAl2025.theorem5_1),
    ("Dinh, Baños 2025, Theorem 1", `External.DinhBanos2025.theorem1),
    ("Dinh, Baños 2025, Corollary 2", `External.DinhBanos2025.corollary2),
-   ("Kane, Tao 2017, the bound on three families", `External.KaneTao2017.card_triples_le_of_subset),
    ("Kane, Tao 2017, Theorem 1", `External.KaneTao2017.theorem1),
-   ("Kane, Tao 2017, the inequality (abc)", `External.KaneTao2017.elementary_inequality),
    ("Mitchell et al. 2019, Proposition 4.1", `External.MitchellAllmanRhodes2019.proposition4_1),
    ("Mitchell et al. 2019, Proposition 4.2", `External.MitchellAllmanRhodes2019.proposition4_2),
    ("Mitchell et al. 2019, Proposition 5.1", `External.MitchellAllmanRhodes2019.proposition5_1),
@@ -489,13 +517,15 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 
 /-- Whether `m` is a module of the libraries: under the root `TobQmc` (`Basic/`, `External/`, the
 paper's library and the Solution), but not the Challenge, or of the libraries `Phylogenetics`,
-`PhyloNetwork`, `TreeOfBlobs`, `Allman2023` and `Tinnik`, which the audit reads too (but not their
-Challenges). -/
+`PhyloNetwork`, `TreeOfBlobs`, `Allman2023`, `Tinnik`, `Kane2017` and `PhyloSpeciesTree`, which the
+audit reads too (but not their Challenges). -/
 meta def isLibraryModule (m : Name) : Bool :=
   ((`TobQmc).isPrefixOf m && m != `TobQmc.Challenge) ||
     ((`Allman2023).isPrefixOf m && m != `Allman2023.Challenge) ||
     ((`Tinnik).isPrefixOf m && m != `Tinnik.Challenge) ||
-    (`Phylogenetics).isPrefixOf m || (`PhyloNetwork).isPrefixOf m || (`TreeOfBlobs).isPrefixOf m
+    ((`Kane2017).isPrefixOf m && m != `Kane2017.Challenge) ||
+    (`Phylogenetics).isPrefixOf m || (`PhyloNetwork).isPrefixOf m || (`TreeOfBlobs).isPrefixOf m ||
+    (`PhyloSpeciesTree).isPrefixOf m
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

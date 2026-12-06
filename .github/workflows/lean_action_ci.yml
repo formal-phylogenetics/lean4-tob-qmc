@@ -24,11 +24,12 @@ jobs:
       # `lake build` builds only the modules of the required libraries that this repository imports;
       # the audit reads all of them.
       - name: Build the libraries that the audit reads
-        run: lake build Phylogenetics PhyloNetwork TreeOfBlobs Allman2023 Tinnik
+        run: lake build Phylogenetics PhyloNetwork TreeOfBlobs Allman2023 Tinnik Kane2017 PhyloSpeciesTree
       # The audit sees a module's proofs only through its own `import all` line: every module of
       # TobQmc/ (Basic/, External/ and the paper's library), the paper's Solution in palomar/, and
-      # every module of the required libraries Phylogenetics, PhyloNetwork, TreeOfBlobs, Allman2023
-      # and Tinnik, but not the Challenge, which holds a copy of the definitions of TobQmc/Defs.lean.
+      # every module of the required libraries Phylogenetics, PhyloNetwork, TreeOfBlobs, Allman2023,
+      # Tinnik, Kane2017 and PhyloSpeciesTree (whose root, PhyloSpeciesTree.lean, is a module of its
+      # library), but not the Challenge, which holds a copy of the definitions of TobQmc/Defs.lean.
       - name: Check that the audit imports every module of the libraries
         run: >-
           diff <({ find TobQmc -name '*.lean'; cd palomar && find . -name Solution.lean;
@@ -36,9 +37,11 @@ jobs:
           cd ../PhyloNetwork && find PhyloNetwork -name '*.lean';
           cd ../TreeOfBlobs && find TreeOfBlobs -name '*.lean';
           cd ../Allman2023 && find Allman2023 -name '*.lean';
-          cd ../Tinnik && find Tinnik -name '*.lean'; }
+          cd ../Tinnik && find Tinnik -name '*.lean';
+          cd ../Kane2017 && find Kane2017 -name '*.lean';
+          cd ../PhyloSpeciesTree && find PhyloSpeciesTree.lean PhyloSpeciesTree -name '*.lean'; }
           | sed 's#^\./##; s/\.lean$//; s#/#.#g' | sort)
-          <(grep -E '^import all (TobQmc|Phylogenetics|PhyloNetwork|TreeOfBlobs|Allman2023|Tinnik)\.' scripts/Audit.lean
+          <(grep -E '^import all (TobQmc|Phylogenetics|PhyloNetwork|TreeOfBlobs|Allman2023|Tinnik|Kane2017)\.|^import all PhyloSpeciesTree(\.|$)' scripts/Audit.lean
           | sed 's/^import all //' | sort)
       # It imports the deprecated modules of TreeOfBlobs too, whose import warns.
       - name: Audit axioms and dependencies

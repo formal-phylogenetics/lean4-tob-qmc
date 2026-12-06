@@ -32,7 +32,7 @@ not a mathematical claim, and is not treated.
 * **Supplement, lines 642-649, the remark on sampling.** `card_around_of_blocks`: on the printed example, one four-taxon subset around the bipartition in `(m + 1)² / 4` draws one taxon from each block, which is
   `16 / n²`. The printed `4 (n - 2)² / (n - 1)⁴` is not that value, and has the same order, as the remark uses it. `one_sub_pow_le_mul`, `pow_le_exp`: so a quadratic number of samples is what is needed.
 
-No machine model is used. Han and Molloy's supplement and Zhang et al.'s text were read; Kane and Tao's theorem is proved in `TobQmc/External/KaneTao2017/`.
+No machine model is used. Han and Molloy's supplement and Zhang et al.'s text were read; Kane and Tao's theorem is stated in `TobQmc/External/KaneTao2017/` and proved in lean4-kane2017.
 -/
 
 @[expose] public noncomputable section

@@ -36,11 +36,14 @@ tob2025:supplement_theorem1_false	claim	0
 # Results of the repositories this one requires, restated in TobQmc/External/ and proved from their theorems (proved = 0), with
 # the labels of those repositories' routes files, prefixed by their ids (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 2
 # and 6). The labels of lean4-tinnik's routes file carry the prefix `tinnik:` already. The consistency claim cites TINNiK's
-# Theorem 4; lean4-tinnik proves it, and External.Tinnik states the step of its proof that the claim uses.
+# Theorem 4; lean4-tinnik proves it, and External.Tinnik states the step of its proof that the claim uses. ASTRAL-III's
+# Theorem 1 cites Theorem 1 of Kane, Tao 2017; lean4-kane2017 proves it, and External.KaneTao2017 states it for finite
+# sets, the claim `main:indicator` of lean4-kane2017's routes file.
 tinnik:theorem4	theorem	0
 allman2023:a:cor:largeCFdetect	corollary	0
+kane2017:main:indicator	claim	0
 # The other sources, written by hand from the sources that were read, each README saying which: Ané et al. 2024; Huber et al. 2025;
-# Dinh, Baños 2025; Kane, Tao 2017; ASTRAL-III (Zhang et al. 2018); TREE-QMC (Han, Molloy 2023).
+# Dinh, Baños 2025; ASTRAL-III (Zhang et al. 2018); TREE-QMC (Han, Molloy 2023).
 ext:ane2024-definition1	definition	0
 ext:ane2024-definition2	definition	0
 ext:ane2024-proposition12	proposition	0
@@ -48,10 +51,8 @@ ext:ane2024-rule2	claim	0
 ext:huber_thm5_1	theorem	0
 ext:dinh_banos_thm1	theorem	0
 ext:dinh_banos_cor2	corollary	0
-ext:kane_tao_abc	claim	0
-ext:kane_tao_main	theorem	0	ext:kane_tao_abc
 ext:astral3_lemma1	lemma	0
-ext:astral3_theorem1	theorem	0	ext:kane_tao_main,ext:astral3_lemma1
+ext:astral3_theorem1	theorem	0	kane2017:main:indicator,ext:astral3_lemma1
 ext:treeqmc_theorem3	theorem	0
 # Mitchell, Allman, Rhodes 2019, behind the T3 option: its Propositions 4.1, 4.2, 5.1 and 5.2, proved in lean4-phylo-network.
 ext:t3_approx	theorem	0
