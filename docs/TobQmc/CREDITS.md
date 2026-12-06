@@ -20,3 +20,9 @@ TOB-QMC (Dai, Han, Molloy 2026), in Lean.
   and lean4-tinnik, and a Challenge that states Theorems 1 and 2 and the consistency claim of §4.3 on definitions in
   Mathlib's vocabulary, with the bridges to the library's. The statements of the library keep their meaning; the
   declarations are renamed from the namespace `TOBQMC` to [`TobQmc`](../../TobQmc).
+- **Kane and Tao 2017 from lean4-kane2017** on 2026-12-06, by Claude (Opus 5.5) in Claude Code, at the maintainer's
+  request: this repository requires [lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017), the formalization of Kane and Tao 2017, and
+  the results of that paper that the proofs use, the bound of its Theorem 1 for finite sets and its exponent, are stated in
+  [`TobQmc/External/KaneTao2017/`](../../TobQmc/External/KaneTao2017) and proved from its theorems [`Kane2017.theorem1_finset`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/8f60e69082d39537fbf164f98dae9b15db8ccf13/Kane2017/Section1/Theorem1.lean#L177) and
+  [`Kane2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/8f60e69082d39537fbf164f98dae9b15db8ccf13/Kane2017/Section1/Theorem1.lean#L196), in place of this repository's own proof of the bound. The statements that the library uses
+  keep their names and types. Time and effort: not tracked separately.

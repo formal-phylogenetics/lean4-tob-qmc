@@ -16,8 +16,8 @@ project:
     (Theorem 1); a disjoint cover of quartets around each edge detects false edges at level 1
     (Theorem 2); the statistical consistency claim of §4.3; every other numbered result, the claims
     of the supplement at level 1, and their failure at level 2. Of the sources it cites, Proposition
-    12 of Ané et al. 2024, Theorem 5.1 of Huber et al. 2025, Theorem 1 of Dinh, Baños 2025 and the
-    bound of Theorem 1 of Kane, Tao 2017.
+    12 of Ané et al. 2024, Theorem 5.1 of Huber et al. 2025 and Theorem 1 of Dinh, Baños 2025; the
+    bound of Theorem 1 of Kane, Tao 2017 is proved in lean4-kane2017, which this repository requires.
 
 
     The audit records E18-E28, E39, E69-E74 and E83, including that the supplement's Lemma 7 and
@@ -127,9 +127,9 @@ sources:
     location: "https://doi.org/10.37236/6797"
     relationship: "background"
     note: >-
-      The bound of Theorem 1 is proved in TobQmc/External/KaneTao2017, for the running time of
-      ASTRAL-III, with one inequality by another argument, documented there. Its sharpness is not
-      formalized.
+      Cited through the running time of ASTRAL-III. It is formalized in its own repository,
+      lean4-kane2017, by the source's arguments; the bound of Theorem 1, for finite sets, and its
+      exponent are stated in TobQmc/External/KaneTao2017 and proved from its theorems.
   - title: "Hypothesis testing near singularities and boundaries"
     authors:
       - "Jonathan D. Mitchell"
@@ -155,6 +155,13 @@ related_formalizations:
       lean4-phylo-tree-of-blobs/docs/COALESCENT_SOURCES.md). The network coalescent on arbitrary
       networks was first written in lean4-phylo-tree-of-blobs and has moved to the library; the
       library's term-based level-1 network coalescent is not used.
+  - id: "https://github.com/formal-phylogenetics/lean4-kane2017"
+    relationship: "dependency"
+    note: >-
+      The formalization of Kane, Tao 2017, required at commit 8f60e69. The bound of its Theorem 1
+      and its exponent, behind the running time of ASTRAL-III, are stated in
+      TobQmc/External/KaneTao2017 and proved from its theorems Kane2017.theorem1_finset and
+      Kane2017.three_div_p_bounds.
   - id: "https://github.com/formal-phylogenetics/lean4-camus"
     relationship: "independent"
     note: "Surveyed; no code used."
@@ -195,22 +202,22 @@ automation:
       framework: "Claude Code (VS Code extension)"
       tool_setup: "formalize-math-paper skill, repository vltanh/formalize-math-paper, commit e339f64 (the last round's log names no commit); Claude Code 2.1.314; 85 sub-agents, at most 11 at once, up to commit 282215c."
       cost:
-        wall_time: "29.14 h elapsed, from 2026-10-31 to commit 282215c on 2026-11-01, including 1.67 h for the round that proved the assumed result, 3.36 h for the round that followed the sources and formalized what the papers say in passing, 8.34 h for the round of the two further papers, and 4.61 h for the round that finished what the papers claim; sub-agent work 76.8 h. The documents after that commit are not counted."
+        wall_time: "29.14 h elapsed, from 2026-10-31 to commit 282215c on 2026-11-01, including 1.67 h for the round that proved the assumed result, 3.36 h for the round that followed the sources and formalized what the papers say in passing, 8.34 h for the round of the two further papers, and 4.61 h for the round that finished what the papers claim; sub-agent work 76.8 h. The documents after that commit are not counted. Then, on 2026-12-06 in this repository, the round that required lean4-kane2017 for Kane and Tao's results: not tracked separately."
         spend_usd: "not tracked"
         hardware: "local machine"
-      prompting_notes: "Slash command with the three paper links, continuing from the earlier handoff; later the user asked to match the sources closely, to formalize what the report listed as not formalized, to add Gusfield et al. 2007 and Allman et al. 2023 as primary papers on the library lean4-phylogenetics, and to finish what remained, leaving only empirical claims and wrong statements."
+      prompting_notes: "Slash command with the three paper links, continuing from the earlier handoff; later the user asked to match the sources closely, to formalize what the report listed as not formalized, to add Gusfield et al. 2007 and Allman et al. 2023 as primary papers on the library lean4-phylogenetics, and to finish what remained, leaving only empirical claims and wrong statements; on 2026-12-06 the maintainer asked to require lean4-kane2017 for Kane and Tao's results instead of proving them here."
   spend_usd: "not tracked"
   notes: >-
     The user chose the papers and the versions of the first three, agreed to the statement
     corrections of ECToBlob and TOB-QMC, and decided the library's boundary, the layout, the kernels
     and publication. AI systems wrote the code, the statements, the audit and the documents. The
-    automation above is for the whole project in lean4-phylo-tree-of-blobs, which until 2026-11-04
-    also had Gusfield et al. 2007, since moved to its own repository, lean4-gusfield2007; on
-    2026-11-21 each of its four papers moved, with its entry, to a repository of its own. TobQmc/ is
-    the library; the audit checks every declaration of this repository and of the libraries it
-    requires, all on the standard axioms, and Lean's kernel, NanoDa and con-ron accept the theorems
-    of the Challenge (scripts/check_kernels.sh). See docs/TobQmc/CREDITS.md and
-    lean4-phylo-tree-of-blobs's docs/CREDITS.md at 05a024a.
+    automation above, but the round of 2026-12-06, is for the whole project in
+    lean4-phylo-tree-of-blobs, which until 2026-11-04 also had Gusfield et al. 2007, since moved to
+    its own repository, lean4-gusfield2007; on 2026-11-21 each of its four papers moved, with its
+    entry, to a repository of its own. TobQmc/ is the library; the audit checks every declaration of
+    this repository and of the libraries it requires, all on the standard axioms, and Lean's kernel,
+    NanoDa and con-ron accept the theorems of the Challenge (scripts/check_kernels.sh). See
+    docs/TobQmc/CREDITS.md and lean4-phylo-tree-of-blobs's docs/CREDITS.md at 05a024a.
 
 fidelity:
   divergences: >-
@@ -226,12 +233,10 @@ fidelity:
     in Section 7 of the report. Repairing gaps or errors: supplement Lemma 4 (E22, E24), Lemma 4
     (E19), Corollary 1 (E20) and consistency (E21). Not forced, and documented: Lemma 1, Lemma 4 (no
     suppression) and supplement Lemma 8 (a lowest reticulation, not disjoint paths); Huber et al.
-    Theorem 5.1's converse (domination, in place of excellent cycles); Kane and Tao's inequality
-    (abc) (Gibbs' inequality, in place of compactness and a numerically located root); Ané et al.
-    Proposition 12 (conditioning at the arc). No printed argument to follow: ASTRAL's dynamic
-    program. Narrower than the source: Dinh and Baños, rooted on a hybrid edge, with pendant and
-    hybrid lengths 1 and rho = 0. docs/TobQmc/route_differences.tsv records every difference of
-    route.
+    Theorem 5.1's converse (domination, in place of excellent cycles); Ané et al. Proposition 12
+    (conditioning at the arc). No printed argument to follow: ASTRAL's dynamic program. Narrower
+    than the source: Dinh and Baños, rooted on a hybrid edge, with pendant and hybrid lengths 1 and
+    rho = 0. docs/TobQmc/route_differences.tsv records every difference of route.
 
 review:
   status: "agent-reviewed"
@@ -276,4 +281,4 @@ alignment:
         only, and TobQmc.LevelTwo.not_supplementTheorem1 the failure of the supplement's Theorem 1
         at level 2 (E25).
 
-acknowledgements: "Lean and Mathlib; the libraries of the collection, the Phylogenetics library of the maintainer (lean4-phylogenetics: its definitions and general results, and adapted Kingman coalescent modules), lean4-phylo-network (Huber et al. 2025, Mitchell et al. 2019) and lean4-phylo-tree-of-blobs (TOB-QMC's algorithm and standing assumptions), and the repositories lean4-allman2023 and lean4-tinnik (the results of Allman et al. 2023 and TINNiK that the proofs use); the authors of the paper and of its sources."
+acknowledgements: "Lean and Mathlib; the libraries of the collection, the Phylogenetics library of the maintainer (lean4-phylogenetics: its definitions and general results, and adapted Kingman coalescent modules), lean4-phylo-network (Huber et al. 2025, Mitchell et al. 2019) and lean4-phylo-tree-of-blobs (TOB-QMC's algorithm and standing assumptions), and the repositories lean4-allman2023, lean4-tinnik and lean4-kane2017 (the results of Allman et al. 2023, TINNiK and Kane, Tao 2017 that the proofs use); the authors of the paper and of its sources."
