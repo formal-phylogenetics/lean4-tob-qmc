@@ -39,6 +39,12 @@ name = "Tinnik"
 git = "https://github.com/formal-phylogenetics/lean4-tinnik"
 rev = "de514e1f14522531f16dcdfa12244fe72fe05944"
 
+# Kane, Tao 2017, whose bound behind ASTRAL-III's running time this paper uses.
+[[require]]
+name = "Kane2017"
+git = "https://github.com/formal-phylogenetics/lean4-kane2017"
+rev = "8f60e69082d39537fbf164f98dae9b15db8ccf13"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
