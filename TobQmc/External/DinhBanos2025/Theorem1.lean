@@ -136,7 +136,7 @@ def cf (h : Params γ e₂ e₃ e₄) (s : QuartetTree (Fin 5)) : ℝ :=
 
 theorem cf_quartetTree (h : Params γ e₂ e₃ e₄) {a b c d : Fin 5} (hq : ({a, b, c, d} : Finset (Fin 5)).card = 4) :
     cf h (quartetTree a b c d hq) = cycleCF (metricCycle h) a b c d := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hq
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hq
   have hq' : ({taxon γ e₂ e₃ e₄ a, taxon γ e₂ e₃ e₄ b, taxon γ e₂ e₃ e₄ c, taxon γ e₂ e₃ e₄ d} : Finset _).card = 4 := by
     have : ({taxon γ e₂ e₃ e₄ a, taxon γ e₂ e₃ e₄ b, taxon γ e₂ e₃ e₄ c, taxon γ e₂ e₃ e₄ d} : Finset _) = ({a, b, c, d} : Finset (Fin 5)).image (taxon γ e₂ e₃ e₄) := by
       simp [image_insert]

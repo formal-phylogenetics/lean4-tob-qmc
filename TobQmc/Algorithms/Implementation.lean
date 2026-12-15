@@ -152,7 +152,7 @@ theorem tobqmcImplementation_eq_of_tests [Fintype V] [Fintype E] {N : RootedNetw
     obtain ⟨hint, hor⟩ := mem_filter.mp hC
     have hcut := (mem_filter.mp hAT).2.2.2
     have htl : ∀ Y ∈ tested A, IsTreelike N Y := fun Y hY =>
-      Level1.isTreelike_of_hasCutSplit hN hcut (haround A hint Y hY).1 (haround A hint Y hY).2
+      PhyloNetwork.Level1.isTreelike_of_hasCutSplit hN hcut (haround A hint Y hY).1 (haround A hint Y hY).2
     rcases hor with h | h
     · obtain ⟨x, hx, hxα⟩ := (minP_lt_iff hα).1 h
       obtain ⟨Y, hY, rfl⟩ := Multiset.mem_map.1 hx
@@ -310,79 +310,13 @@ theorem consistencyT3_implementation [Fintype V] [Fintype E] {N : RootedNetwork 
     exact hnt ⟨Y, hY, hnty⟩ _ (hml _ Y hY).1
 
 /-- **The blocks at a side of an edge of a binary tree**: a side `S` with at least two taxa is the disjoint union of two sides of the tree.
-Rooting the tree, either `S` is a cluster, and these are its two children, or its complement is a cluster with parent `R` and other child
-`D`, and these are `Rᶜ` and `D`. -/
+It is the library's `counts_unroot_split`, on the tree rooted at a taxon. -/
 theorem exists_blocks_of_isBinaryTree {T : Finset (Finset X)} (hT : IsBinaryTree T) {S : Finset X} (hS : S ∈ T)
     (h2 : 2 ≤ S.card) : ∃ P₀ ∈ T, ∃ P₁ ∈ T, Disjoint P₀ P₁ ∧ P₀ ∪ P₁ = S := by
-  obtain ⟨H, hH, rfl, hbin⟩ := hT
-  have hchild : ∀ {R : Finset X}, R ∈ H → 2 ≤ R.card →
-      ∃ C D, C ∈ childClusters H R ∧ D ∈ childClusters H R ∧ Disjoint C D ∧ C ∪ D = R ∧ childClusters H R = {C, D} := by
-    intro R hR hR2
-    obtain ⟨C, D, hne, hCD⟩ := card_eq_two.mp (hbin R hR hR2)
-    have hC : C ∈ childClusters H R := hCD ▸ mem_insert_self _ _
-    have hD : D ∈ childClusters H R := hCD ▸ mem_insert_of_mem (mem_singleton_self _)
-    have hsup := hH.sup_childClusters hR2
-    rw [hCD] at hsup
-    simp only [sup_insert, sup_singleton, id] at hsup
-    exact ⟨C, D, hC, hD, hH.disjoint_of_mem_childClusters hC hD hne, hsup, hCD⟩
-  have hsideOf : ∀ {C R : Finset X}, C ∈ childClusters H R → C ∈ unroot H := fun {C R} hC => by
-    obtain ⟨hCH, hCR, -⟩ := mem_childClusters.mp hC
-    exact mem_unroot.2 (Or.inl ⟨hCH, fun h => by
-      subst h
-      exact hCR.2 (subset_univ _)⟩)
-  by_cases hSH : S ∈ H
-  · obtain ⟨C, D, hC, hD, hdis, hun, -⟩ := hchild hSH h2
-    exact ⟨C, hsideOf hC, D, hsideOf hD, hdis, hun⟩
-  · obtain ⟨hcH, hcu⟩ : Sᶜ ∈ H ∧ Sᶜ ≠ univ := by
-      rcases mem_unroot.1 hS with h | h
-      · exact absurd h.1 hSH
-      · exact h
-    set R := parentCluster H Sᶜ with hRdef
-    have hRH : R ∈ H := hH.parentCluster_mem hcH hcu
-    have hcR : Sᶜ ⊂ R := hH.ssubset_parentCluster hcH hcu
-    have hcchild : Sᶜ ∈ childClusters H R := hH.mem_childClusters_parentCluster hcH hcu
-    have hR2 : 2 ≤ R.card := by
-      have hne := hH.2.2.1 _ hcH
-      have := card_lt_card hcR
-      have := card_pos.2 hne
-      omega
-    obtain ⟨C, D, hC, hD, hdis, hun, hCD⟩ := hchild hRH hR2
-    -- the other child
-    obtain ⟨D', hD', hdis', hun'⟩ : ∃ D', D' ∈ childClusters H R ∧ Disjoint Sᶜ D' ∧ Sᶜ ∪ D' = R := by
-      rw [hCD] at hcchild
-      rcases mem_insert.1 hcchild with h | h
-      · exact ⟨D, hD, h ▸ hdis, h ▸ hun⟩
-      · rw [mem_singleton.1 h]
-        exact ⟨C, hC, hdis.symm, by rw [union_comm]; exact hun⟩
-    have hRu : R ≠ univ := by
-      intro hRu
-      refine hSH ?_
-      have : D' = S := by
-        ext x
-        have hx : x ∈ Sᶜ ∪ D' := hun' ▸ hRu ▸ mem_univ x
-        constructor
-        · intro hxD
-          by_contra hxS
-          exact disjoint_left.1 hdis' (mem_compl.2 hxS) hxD
-        · intro hxS
-          exact (mem_union.1 hx).resolve_left (by simpa using hxS)
-      exact this ▸ (mem_childClusters.1 hD').1
-    refine ⟨Rᶜ, mem_unroot.2 (Or.inr ⟨by rwa [compl_compl], by rwa [compl_compl]⟩), D', hsideOf hD', ?_, ?_⟩
-    · refine disjoint_left.2 fun x hxR hxD => mem_compl.1 hxR ?_
-      exact hun' ▸ mem_union_right _ hxD
-    · ext x
-      simp only [mem_union, mem_compl]
-      constructor
-      · rintro (hx | hx)
-        · by_contra hxS
-          exact hx (hcR.subset (mem_compl.2 hxS))
-        · by_contra hxS
-          exact disjoint_left.1 hdis' (mem_compl.2 hxS) hx
-      · intro hxS
-        by_cases hxR : x ∈ R
-        · rw [← hun'] at hxR
-          exact Or.inr ((mem_union.1 hxR).resolve_left (by simpa using hxS))
-        · exact Or.inl hxR
+  have hX : 2 ≤ Fintype.card X := h2.trans (card_le_univ S)
+  obtain ⟨r⟩ : Nonempty X := Fintype.card_pos_iff.1 (by omega)
+  rw [← unroot_rootedAt (hT.isUnrootedTree.isSplitFamily hX) r] at hS ⊢
+  exact counts_unroot_split (hT.isBinaryHierarchy_rootedAt hX r) hS h2
 
 /-- **A disjoint cover exists around every internal edge of a binary tree**, so that the selections of covers in `TobQmc.consistency` and
 the theorems around it can be made: the subsets of Algorithm 1, on the quadripartition of the edge, with any anchors. -/
@@ -402,7 +336,7 @@ theorem exists_isDisjointCover {T : Finset (Finset X)} (hT : IsBinaryTree T) {A 
     disjoint_left.2 fun x hx hx' => mem_compl.1 (hW hx') (hU hx)
   have hTu : IsUnrootedTree T := IsBinaryTree.isUnrootedTree hT
   have hne : ∀ {U : Finset X}, U ∈ T → U.Nonempty := fun hU =>
-    (TreeOfBlobs.nonempty_of_mem_isUnrootedTree hTu hU).1
+    hTu.nonempty_of_mem hU
   let P : Fin 4 → Finset X := ![P₀, P₁, P₂, P₃]
   obtain ⟨z₀, hz₀⟩ := hne hP₀
   obtain ⟨z₁, hz₁⟩ := hne hP₁

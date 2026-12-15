@@ -1,6 +1,6 @@
 module
 
-public import TobQmc.External.Allman2023.CFDetectable
+public import Tinnik.External.Allman2023.CFDetectable
 public import TreeOfBlobs.RhoOne
 public import TreeOfBlobs.FinNetwork
 public import TreeOfBlobs.UnitMetric
@@ -515,10 +515,10 @@ theorem inducedCutSplit_quartets (i : Fin 4) : InducedCutSplit net (quartets i) 
 theorem exists_quartets_of_mem_cover {Y : Finset (Fin 7)} (hY : Y ∈ cover) : ∃ i, (quartets i).taxa = Y := by
   simp only [cover, mem_insert, mem_singleton] at hY
   rcases hY with rfl | rfl | rfl | rfl
-  · exact ⟨0, taxa_quartetTree (by decide)⟩
-  · exact ⟨1, taxa_quartetTree (by decide)⟩
-  · exact ⟨2, taxa_quartetTree (by decide)⟩
-  · exact ⟨3, taxa_quartetTree (by decide)⟩
+  · exact ⟨0, quartetTree_taxa _ _ _ _ (by decide)⟩
+  · exact ⟨1, quartetTree_taxa _ _ _ _ (by decide)⟩
+  · exact ⟨2, quartetTree_taxa _ _ _ _ (by decide)⟩
+  · exact ⟨3, quartetTree_taxa _ _ _ _ (by decide)⟩
 
 /-- **Every set of the cover is treelike**, though the edge is false. -/
 theorem isTreelike_of_mem_cover {Y : Finset (Fin 7)} (hY : Y ∈ cover) : IsTreelike net Y := by
@@ -541,7 +541,7 @@ theorem exists_around_not_isTreelike : ∃ Y : Finset (Fin 7), Y.card = 4 ∧ (A
   rintro ⟨s, hs, hc⟩
   obtain ⟨a, b, c, d, hcard, rfl, hr⟩ := exists_rdom_of_inducedCutSplit net_isPhylogenetic hc
   have ht := mem_treesOn.1 hs
-  rw [taxa_quartetTree] at ht
+  rw [quartetTree_taxa] at ht
   have hdec : ∀ a b c d : Fin 7, ({a, b, c, d} : Finset (Fin 7)) = {0, 2, 4, 5} → ¬ RDomT tgt lf desc avoid a b c d := by
     decide +kernel
   exact hdec a b c d ht (tables.rdom_iff.1 hr)

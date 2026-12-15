@@ -150,7 +150,7 @@ theorem inducedCutSplit_ab_ce : InducedCutSplit net (quartetTree 1 2 3 0 (by dec
 /-- The network induced on `{e, a, b, c}` is treelike: it is not a 4-blob. -/
 theorem isTreelike_eabc : IsTreelike net eabc := by
   refine ⟨_, mem_treesOn.2 ?_, inducedCutSplit_ab_ce⟩
-  rw [taxa_quartetTree]
+  rw [quartetTree_taxa]
   decide
 
 /-- **The converse direction of Lemma 2 of the supplement, as printed**: if `N|Y` is not a 4-blob, then `T_N|Y` is a quartet tree. -/

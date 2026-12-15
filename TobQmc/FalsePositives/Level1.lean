@@ -79,14 +79,6 @@ theorem isTreelike_of_cut_side (hN : N.IsPhylogenetic) {C P Y : Finset X}
   rw [hYeq] at hcut
   exact isTreelike_of_hasCutSplitOn hY hPY (card_pair hne) hcut
 
-omit [Fintype V] [Fintype E] in
-/-- **Lemma 2 applied to an edge of the tree of blobs**: all four-taxon sets around it are treelike. -/
-theorem isTreelike_of_hasCutSplit (hN : N.IsPhylogenetic) {A Y : Finset X}
-    (hA : N.HasCutSplit (A : Set X)) (hY : Y.card = 4) (hYA : (A ∩ Y).card = 2) :
-    IsTreelike N Y :=
-  isTreelike_of_cut_side hN hA hY inter_subset_right hYA (fun _ ha => (mem_inter.mp ha).1)
-    fun _ ha hna hA' => hna (mem_inter.mpr ⟨hA', ha⟩)
-
 /-! ### Lemma 4, `⇒`, two taxa in one block
 
 The other two cases, `Level1.not_isTreelike_of_distinct` and `Level1.isTreelike_of_not_below`, are in
@@ -181,7 +173,7 @@ theorem eq_of_isBridge_of_sameBlob (hN : N.IsPhylogenetic) {e g : E} (he : N.gra
   have h1 := (isBridge_iff_reaches hN g).mp hg e hne (reaches_of_sameBlob hN hg h)
   have h2 := (isBridge_iff_reaches hN e).mp he g (Ne.symm hne)
     (reaches_of_sameBlob hN he (sameBlob_symm h))
-  exact not_reaches_source hN e (h2.trans ((reaches_of_arc N g).trans h1))
+  exact hN.not_reaches_target_source e (h2.trans ((reaches_of_arc N g).trans h1))
 
 omit [Fintype V] in
 /-- **The blob refined by a false positive.** Take a lowest bridge with taxa of both sides of `A`
@@ -347,7 +339,7 @@ theorem exists_blob_of_false_positive (hN : N.IsPhylogenetic) (hBin : N.IsBinary
     obtain ⟨k, hs, ht, -⟩ := exists_arc_two_below hN hBin hY hdist
     have h1 := eq_of_sameBlob_of_forall_isBridge hall hs
     have h2 := eq_of_sameBlob_of_forall_isBridge hall ht
-    exact target_ne_source hN k (h2.trans h1.symm)
+    exact (hN.source_ne_target k).symm (h2.trans h1.symm)
 
 /-- **Lemma 4** (`tob2025:lemma4`). Let `N` be binary and level-1, `B` a refinement of its tree of blobs,
 `A` the side of an edge of `B` not in the tree of blobs, refining the non-trivial blob of `v`, whose
@@ -426,7 +418,7 @@ theorem corollary1 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevel
     intro hall
     by_contra hAT
     obtain ⟨v, h, hv, hh, hh₂⟩ := exists_blob_of_false_positive hN hBin hB' hTB hA hAT
-    obtain ⟨d, hd⟩ := exists_leaf_below hN h
+    obtain ⟨d, hd⟩ := exists_reaches_leaf hN h
     obtain ⟨-, h2, h2'⟩ := mem_filter.mp hA
     have hne : A.Nonempty := card_pos.mp (by omega)
     have hne' : Aᶜ.Nonempty := card_pos.mp (by omega)
@@ -460,7 +452,7 @@ theorem Level1.exists_not_isTreelike (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hA : A ∈ internalSides B) (hAT : A ∉ treeOfBlobs N) {Q : Finset (Finset X)}
     (hQ : IsDisjointCover B A Q) : ∃ Y ∈ Q, ¬ IsTreelike N Y := by
   obtain ⟨v, h, hv, hh, hh₂⟩ := exists_blob_of_false_positive hN hBin hB hTB hA hAT
-  obtain ⟨d, hd⟩ := exists_leaf_below hN h
+  obtain ⟨d, hd⟩ := exists_reaches_leaf hN h
   obtain ⟨Y, hYQ, hdY⟩ := hQ.cover d
   refine ⟨Y, hYQ, ?_⟩
   obtain ⟨s, hs, rfl⟩ := hQ.around Y hYQ
@@ -550,7 +542,8 @@ theorem theorem2 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOn
   simp only [contractSides, mem_filter (s := B)]
   constructor
   · rintro ⟨hAB, hnA, -⟩
-    obtain ⟨hne, hne'⟩ := TreeOfBlobs.nonempty_of_mem_isUnrootedTree hB hAB
+    obtain ⟨hne, hne'⟩ := (⟨hB.nonempty_of_mem hAB, hB.nonempty_of_mem (hB.compl_mem hAB)⟩ :
+      A.Nonempty ∧ Aᶜ.Nonempty)
     by_cases hint : A ∈ internalSides B
     · -- false positives are labelled: Lemma 4
       by_contra hAT

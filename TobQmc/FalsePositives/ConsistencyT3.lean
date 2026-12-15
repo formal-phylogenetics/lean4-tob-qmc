@@ -1,6 +1,6 @@
 module
 
-public import TobQmc.External.Allman2023.Rule
+public import Tinnik.External.Allman2023.Rule
 public import TreeOfBlobs.Defs
 public import PhyloNetwork.External.MitchellAllmanRhodes2019.T3Test
 public import Phylogenetics.NMSC.Basic

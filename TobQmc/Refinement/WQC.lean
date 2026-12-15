@@ -56,18 +56,11 @@ def IsQuartetNonanomalous (N : RootedNetwork V E X) (F : QuartetTree X → ℝ) 
     (∃ s ∈ treesOn q, ∃ s' ∈ treesOn q, s ≠ s' ∧ NetworkDisplays N s ∧ NetworkDisplays N s') ∨
     ∃ s ∈ treesOn q, NetworkDisplays N s ∧ ∀ r ∈ s.alternatives, F r < F s
 
-/-- The tree part `QS^tree` of the quartet score of `t`: the quartet trees on the 4-taxon sets that `TN`
-resolves. -/
-def treePart (TN : Finset (Finset X)) (F : QuartetTree X → ℝ) (t : Finset (Finset X)) : ℝ :=
-  ∑ s, if (∃ r ∈ treesOn s.taxa, Displays TN r) ∧ Displays t s then F s else 0
-
-/-- The star part `QS^star` of the quartet score of `t`: the 4-taxon sets that `TN` does not resolve. -/
+/-- The star part `QS^star` of the quartet score of `t`: the 4-taxon sets that `TN` does not resolve. The
+tree part `QS^tree`, from the 4-taxon sets that `TN` resolves, is the library's `resolvedPart`, and the
+part `QS^v` from the 4-taxon sets around a vertex `P` of `TN` is its `vertexPart`. -/
 def starPart (TN : Finset (Finset X)) (F : QuartetTree X → ℝ) (t : Finset (Finset X)) : ℝ :=
   ∑ s, if (∀ r ∈ treesOn s.taxa, ¬ Displays TN r) ∧ Displays t s then F s else 0
-
-/-- The part `QS^v` of the quartet score of `t` from the 4-taxon sets around the vertex `P` of `TN`. -/
-def vertexPart (P : Finset (Finset X)) (F : QuartetTree X → ℝ) (t : Finset (Finset X)) : ℝ :=
-  ∑ s, if InDistinctBlocks P s.taxa ∧ Displays t s then F s else 0
 
 /-- Equation (4) (`tob2025:equation4`): the part `QS^{v(x)}` of the quartet score of `t` from the 4-taxon
 sets around the vertex `P` containing the taxon `x`. -/
@@ -77,8 +70,8 @@ def vertexTaxonPart (P : Finset (Finset X)) (x : X) (F : QuartetTree X → ℝ)
 
 /-- **Equation (1)** (`tob2025:equation1`). -/
 theorem equation1 (TN : Finset (Finset X)) (F : QuartetTree X → ℝ) (t : Finset (Finset X)) :
-    quartetSupport F t = treePart TN F t + starPart TN F t := by
-  unfold quartetSupport treePart starPart
+    quartetSupport F t = resolvedPart TN F t + starPart TN F t := by
+  unfold quartetSupport resolvedPart starPart
   rw [← sum_add_distrib]
   refine sum_congr rfl fun s _ => ?_
   by_cases hD : Displays t s
@@ -99,11 +92,11 @@ theorem equation1 (TN : Finset (Finset X)) (F : QuartetTree X → ℝ) (t : Fins
   · simp only [hD, and_false, ↓reduceIte, add_zero]
 
 /-- The tree part as a sum over the sets of four taxa that `TN` resolves. -/
-theorem treePart_eq_sum (TN : Finset (Finset X)) (F : QuartetTree X → ℝ) (t : Finset (Finset X)) :
-    treePart TN F t = ∑ q ∈ powersetCard 4 (univ : Finset X),
+theorem resolvedPart_eq_sum (TN : Finset (Finset X)) (F : QuartetTree X → ℝ) (t : Finset (Finset X)) :
+    resolvedPart TN F t = ∑ q ∈ powersetCard 4 (univ : Finset X),
       if ∃ r ∈ treesOn q, Displays TN r then quartetPart F t q else 0 := by
   have := sum_ite_eq_sum_powersetCard (fun q => ∃ r ∈ treesOn q, Displays TN r) F t
-  unfold treePart
+  unfold resolvedPart
   convert this
 
 /-- The star part as a sum over the sets of four taxa that `TN` does not resolve. -/
@@ -121,7 +114,7 @@ theorem equation2 {V E : Type*} {N : RootedNetwork V E X} (hN : N.IsPhylogenetic
     {F : QuartetTree X → ℝ} (hF : ∀ s, 0 < F s) (hNon : IsTQuartetNonanomalous N F)
     {B T : Finset (Finset X)} (hB : IsUnrootedTree B) (hBT : treeOfBlobs N ⊆ B)
     (hT : IsBinaryTree T) (hTN : ¬ treeOfBlobs N ⊆ T) :
-    treePart (treeOfBlobs N) F T < treePart (treeOfBlobs N) F B := by
+    resolvedPart (treeOfBlobs N) F T < resolvedPart (treeOfBlobs N) F B := by
   have hX : Nonempty X := by
     obtain ⟨A, hA, -⟩ := not_subset.1 hTN
     obtain ⟨x, -⟩ := (mem_filter.1 hA).2.1
@@ -133,7 +126,7 @@ theorem equation2 {V E : Type*} {N : RootedNetwork V E X} (hN : N.IsPhylogenetic
     by_contra hcon
     push Not at hcon
     exact hTN (subset_of_forall_displays hT' hTB hcon)
-  rw [treePart_eq_sum, treePart_eq_sum]
+  rw [resolvedPart_eq_sum, resolvedPart_eq_sum]
   refine sum_lt_sum (fun q hq => ?_) ⟨r₀.taxa, mem_powersetCard.2 ⟨subset_univ _, r₀.card_taxa⟩, ?_⟩
   · by_cases hR : ∃ r ∈ treesOn q, Displays (treeOfBlobs N) r
     · obtain ⟨r, hr, hdr⟩ := id hR
@@ -747,10 +740,10 @@ theorem supplementLemma4 {V E : Type*} {N : RootedNetwork V E X} (hN : N.IsPhylo
   let Ytree := f4.filter Pt
   let Ystar := f4.filter Ps
   -- agreeing quartets cancel (E24)
-  have htree : ∀ w' : QuartetTree X → ℝ, treePart TN w' B - treePart TN w' T =
+  have htree : ∀ w' : QuartetTree X → ℝ, resolvedPart TN w' B - resolvedPart TN w' T =
       ∑ q ∈ Ytree, (w' (sB q) - w' (sT q)) := by
     intro w'
-    rw [treePart_eq_sum, treePart_eq_sum, ← sum_sub_distrib, sum_filter]
+    rw [resolvedPart_eq_sum, resolvedPart_eq_sum, ← sum_sub_distrib, sum_filter]
     refine sum_congr rfl fun q hq => ?_
     simp only [hPt]
     by_cases hR : ∃ r ∈ treesOn q, Displays TN r
@@ -794,7 +787,7 @@ theorem supplementLemma4 {V E : Type*} {N : RootedNetwork V E X} (hN : N.IsPhylo
     intro he
     exact hnot (he ▸ hdT _ hq)
   -- Equation (5), with the strict inequality of E24
-  have h5 : (Ytree.card : ℝ) * (π - 2 * δ) < treePart TN w B - treePart TN w T := by
+  have h5 : (Ytree.card : ℝ) * (π - 2 * δ) < resolvedPart TN w B - resolvedPart TN w T := by
     rw [htree w]
     have : ∑ _q ∈ Ytree, (π - 2 * δ) < ∑ q ∈ Ytree, (w (sB q) - w (sT q)) := by
       refine sum_lt_sum_of_nonempty hYne fun q hq => ?_
@@ -849,7 +842,7 @@ theorem supplementLemma4 {V E : Type*} {N : RootedNetwork V E X} (hN : N.IsPhylo
     have h2 : π ≤ (Ytree.card : ℝ) * π := le_mul_of_one_le_left hπ.le hYpos
     linarith
   -- Equation (4)
-  have h4 : starPart TN w T - starPart TN w B < treePart TN w B - treePart TN w T := by
+  have h4 : starPart TN w T - starPart TN w B < resolvedPart TN w B - resolvedPart TN w T := by
     nlinarith
   rw [equation1 TN w T, equation1 TN w B]
   linarith

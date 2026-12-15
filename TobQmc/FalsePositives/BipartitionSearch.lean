@@ -632,9 +632,9 @@ theorem contractSides_cover_union_eq [Fintype V] [Fintype E] (hN : N.IsPhylogene
     rcases mem_union.mp hY with hY | hY
     · obtain ⟨s, hs, rfl⟩ := (hQ A hint).around Y hY
       have hbi := (mem_filter.mp (mem_filter.mp hs).1).2
-      exact hnt (Level1.isTreelike_of_hasCutSplit hN hA (QuartetTree.card_taxa s) (s.2.2.1 _ hbi))
+      exact hnt (PhyloNetwork.Level1.isTreelike_of_hasCutSplit hN hA (QuartetTree.card_taxa s) (s.2.2.1 _ hbi))
     · obtain ⟨hc, hc'⟩ := hR A hint Y hY
-      exact hnt (Level1.isTreelike_of_hasCutSplit hN hA hc hc')
+      exact hnt (PhyloNetwork.Level1.isTreelike_of_hasCutSplit hN hA hc hc')
   have hsub : (internalSides B).filter (fun A => ∃ Y ∈ Q A, ¬ IsTreelike N Y) ⊆
       (internalSides B).filter fun A => ∃ Y ∈ Q A ∪ R A, ¬ IsTreelike N Y := by
     intro A hA

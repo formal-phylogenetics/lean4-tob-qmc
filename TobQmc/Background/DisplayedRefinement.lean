@@ -45,21 +45,21 @@ theorem refinement_not_displayed :
   have h₀ : ({0, 1, 2, 3} : Finset (Fin 5)).card = 4 := by decide
   have hd₀ : Displays T₁ (quartetTree 0 1 2 3 h₀) := by
     refine ⟨{0, 1}, by unfold T₁ H₁ unroot; decide, ?_⟩
-    rw [taxa_quartetTree]
+    rw [quartetTree_taxa]
     simp only [quartetTree]
     decide
   rcases uh_or_vh c with huh | hvh
   · have h₁ : ({0, 2, 1, 3} : Finset (Fin 5)).card = 4 := by decide
     have hd := displays_of_uh huh (Or.inl rfl) h₁
     rw [hc] at hd
-    have heq := hT.displays_unique hd₀ hd (by rw [taxa_quartetTree, taxa_quartetTree]; decide)
+    have heq := hT.displays_unique hd₀ hd (by rw [quartetTree_taxa, quartetTree_taxa]; decide)
     have hv := congrArg Subtype.val heq
     simp only [quartetTree] at hv
     exact absurd hv (by decide)
   · have h₁ : ({1, 2, 0, 3} : Finset (Fin 5)).card = 4 := by decide
     have hd := displays_of_vh hvh (Or.inl rfl) h₁
     rw [hc] at hd
-    have heq := hT.displays_unique hd₀ hd (by rw [taxa_quartetTree, taxa_quartetTree]; decide)
+    have heq := hT.displays_unique hd₀ hd (by rw [quartetTree_taxa, quartetTree_taxa]; decide)
     have hv := congrArg Subtype.val heq
     simp only [quartetTree] at hv
     exact absurd hv (by decide)

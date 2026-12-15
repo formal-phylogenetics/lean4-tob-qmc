@@ -22,7 +22,7 @@ not a mathematical claim, and is not treated.
 * **Embedded lines 618-619 and 623, the bipartition search.** `searchReads_le`: `O(n³ k + n log(n) k)`, with or without 3f1a.
 * **Embedded line 620, TREE-QMC**, "`O(n³ k)` with some assumptions". `treeQMCWork_eq`, `treeQMCWork_le`: Theorem 3 of Han and Molloy 2023. The assumption is that subproblems are perfectly balanced, on `2^p + 2` taxa, and the cost per
   subproblem `O(s² n k)` is their Theorems 1 and 2, taken as what is counted. `unbalancedWork_ge`: without balance, the same costs give `Ω(n⁴ k)`.
-* **Embedded lines 620-622, ASTRAL-III**, "`O(n^1.726 k^1.726 D)`, where `D = O(nk)`". `sum_card_astralSplits_le` counts the steps of the dynamic program by Kane and Tao's theorem (`External.KaneTao2017.theorem1`);
+* **Embedded lines 620-622, ASTRAL-III**, "`O(n^1.726 k^1.726 D)`, where `D = O(nk)`". `sum_card_astralSplits_le` counts the steps of the dynamic program by Kane and Tao's theorem (`External.KaneTao2017.theorem1_triples`);
   `qi_eq_qiFast` is Lemma 1 of Zhang et al. 2018, scoring in `Θ(d)`; `sum_card_uniquePartitions_le` is `D = O(nk)`; `astralOperations_le` is their Theorem 1.
 * **ASTRAL-III's `|X| = O(nk)`**, read in its Additional file 1, Appendix A: `GreedyRun.card_sides_le`, `card_astral3Space_le` discharge the hypothesis `h𝒞`. The heuristics are parameters with the bounds the source states: their code is not modelled.
 * **Embedded lines 21, 123-124, 271, TOB-QMC against TINNiK.** `tobqmcOperations_le`: `O(n³ k)`, against `Tinnik.tinnikOperations_nj_le`.
@@ -522,7 +522,7 @@ theorem card_bipartitionQuartets_of_two {A : Finset X} (hA : A.card = 2) :
   rw [card_bipartitionQuartets, hA, card_compl, hA]
   simp
 
-/-- **On a caterpillar, the brute force tests `C(n + 1, 5)` subsets**: its edges have one side of each size `a`, for `2 ≤ a ≤ n - 2`, and `TobQmc.card_bipartitionQuartets` counts each. So `Ω(n⁵)` (embedded line 570) on this tree. The terms with `a < 2` or `n - a < 2` vanish. -/
+/-- **On a caterpillar, the brute force tests `C(n + 1, 5)` subsets**: its edges have one side of each size `a`, for `2 ≤ a ≤ n - 2`, and `Phylogenetics.card_bipartitionQuartets` counts each. So `Ω(n⁵)` (embedded line 570) on this tree. The terms with `a < 2` or `n - a < 2` vanish. -/
 theorem sum_choose_mul_choose (n : ℕ) :
     ∑ a ∈ range (n + 1), a.choose 2 * (n - a).choose 2 = (n + 1).choose 5 :=
   Nat.sum_range_choose_two_mul_choose n 2

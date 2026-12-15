@@ -110,65 +110,6 @@ section Around
 
 variable {A : Finset X}
 
-/-- **The subsets around an edge**: `C(|A|, 2) C(|Aᶜ|, 2)` quartet trees have a cherry on each side. An exhaustive
-search around the edge tests these. -/
-theorem card_bipartitionQuartets (A : Finset X) :
-    (bipartitionQuartets A).card = A.card.choose 2 * Aᶜ.card.choose 2 := by
-  rw [← card_powersetCard, ← card_powersetCard, ← card_product]
-  refine card_nbij (fun s => (A ∩ s.taxa, Aᶜ ∩ s.taxa)) ?_ ?_ ?_
-  · intro s hs
-    have hbi : A ∩ s.taxa ∈ s.val := (mem_filter.mp (mem_coe.mp hs)).2
-    have hsd : Aᶜ ∩ s.taxa = s.taxa \ (A ∩ s.taxa) := by
-      ext x
-      simp only [mem_inter, mem_compl, mem_sdiff]
-      tauto
-    refine mem_coe.mpr (mem_product.mpr ⟨mem_powersetCard.mpr ⟨inter_subset_left, s.card_of_mem hbi⟩,
-      mem_powersetCard.mpr ⟨inter_subset_left, ?_⟩⟩)
-    change (Aᶜ ∩ s.taxa).card = 2
-    rw [hsd]
-    exact s.card_of_mem (s.sdiff_mem hbi)
-  · intro s hs s' hs' heq
-    have hbi : A ∩ s.taxa ∈ s.val := (mem_filter.mp (mem_coe.mp hs)).2
-    have hbi' : A ∩ s'.taxa ∈ s'.val := (mem_filter.mp (mem_coe.mp hs')).2
-    obtain ⟨h₁, h₂⟩ := Prod.mk.inj heq
-    have ht : s.taxa = s'.taxa := by
-      ext x
-      by_cases hx : x ∈ A
-      · have := congrArg (x ∈ ·) h₁
-        simpa [hx] using this
-      · have := congrArg (x ∈ ·) h₂
-        simpa [hx] using this
-    exact QuartetTree.eq_of_taxa_eq_of_mem ht hbi (h₁ ▸ hbi')
-  · rintro ⟨P, R⟩ hPR
-    obtain ⟨hP, hR⟩ := mem_product.mp (mem_coe.mp hPR)
-    obtain ⟨hPA, hP2⟩ := mem_powersetCard.mp hP
-    obtain ⟨hRA, hR2⟩ := mem_powersetCard.mp hR
-    have hdisj : Disjoint P R := disjoint_left.mpr fun x hx hxR => mem_compl.mp (hRA hxR) (hPA hx)
-    have hq : (P ∪ R).card = 4 := by
-      rw [card_union_of_disjoint hdisj, hP2, hR2]
-    refine ⟨quartetOfCherry (P ∪ R) P hq subset_union_left hP2, mem_coe.mpr (mem_filter.mpr ⟨mem_univ _, ?_⟩), ?_⟩
-    all_goals
-      have ht := quartetOfCherry_taxa (P ∪ R) P hq subset_union_left hP2
-      have hi₁ : A ∩ (P ∪ R) = P := by
-        ext x
-        simp only [mem_inter, mem_union]
-        constructor
-        · rintro ⟨hx, hx' | hx'⟩
-          · exact hx'
-          · exact absurd hx (mem_compl.mp (hRA hx'))
-        · exact fun hx => ⟨hPA hx, Or.inl hx⟩
-    · rw [ht, hi₁]
-      simp
-    · have hi₂ : Aᶜ ∩ (P ∪ R) = R := by
-        ext x
-        simp only [mem_inter, mem_union, mem_compl]
-        constructor
-        · rintro ⟨hx, hx' | hx'⟩
-          · exact absurd (hPA hx') hx
-          · exact hx'
-        · exact fun hx => ⟨mem_compl.mp (hRA hx), Or.inr hx⟩
-      simp only [ht, hi₁, hi₂]
-
 /-- **"From `O(n⁴)`"** (embedded line 91): the four-taxon subsets around an edge are at most `n⁴`, and `C(m, 2)²` on
 `n = 2 m` taxa when the edge halves the taxa, against `n - 3` for 3f1a. -/
 theorem card_bipartitionQuartets_le (A : Finset X) : (bipartitionQuartets A).card ≤ Fintype.card X ^ 4 := by

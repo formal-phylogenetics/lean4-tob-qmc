@@ -67,7 +67,7 @@ theorem exists_isDisplayDeletion_superset (hN : N.IsPhylogenetic) (hD : N.IsDele
     ∃ D', D ⊆ D' ∧ IsDisplayDeletion N D' := by
   have : Finite E := hN.finite_arcs
   choose p hpD hpt using fun v : {v // v ≠ N.root} => hD.parent v.1 v.2
-  let t : E → {v // v ≠ N.root} := fun e => ⟨N.graph.target e, target_ne_root_of_isPhylogenetic hN e⟩
+  let t : E → {v // v ≠ N.root} := fun e => ⟨N.graph.target e, hN.target_ne_root e⟩
   have hpp : ∀ v, t (p v) = v := fun v => Subtype.ext (hpt v)
   refine ⟨{e | e ≠ p (t e)}, fun e he hc => hpD (t e) (by rw [← hc]; exact he), ⟨⟨?_, ?_⟩, ?_⟩⟩
   · intro e he
@@ -313,7 +313,7 @@ theorem isBinaryTree_displayTree [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.
         have h3 : ({f, g, h} : Set E).ncard = 3 := by
           rw [Set.ncard_eq_three]
           exact ⟨f, g, h, hfg, fun e => hhf e.symm, fun e => hhg e.symm, rfl⟩
-        have := PhyloNetwork.Level1.outdegree_le_two hN hBin v
+        have := outdegree_le_two_of_isBinary hN hBin v
         simp only [DirectedMultigraph.outdegree] at this
         omega
   have hmem : ∀ e : E, e ∉ D → N.graph.source e = v → (taxaBelowOff N D (univ : Finset X) (N.graph.target e)).Nonempty →
@@ -440,7 +440,7 @@ theorem IsDisplayDeletion.exists_choice (hN : N.IsPhylogenetic) (hD : IsDisplayD
     rw [hN.root_indegree] at hv
     omega
   · ext e
-    have hte := target_ne_root_of_isPhylogenetic hN e
+    have hte := hN.target_ne_root e
     simp only [displayArcs, Set.mem_ofPred_eq, Set.mem_compl_iff]
     constructor
     · rintro (h | h) he
