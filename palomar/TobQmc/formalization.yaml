@@ -148,7 +148,7 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "adapts"
     note: >-
-      This repository imports this library, pinned at commit 3fcabfd, for its definitions and
+      This repository imports this library for its definitions and
       general results, so the Solution imports it too. Finite Kingman coalescent and hierarchy
       modules were adapted from commit 06f684e5 under Apache-2.0 before that, in
       lean4-phylo-tree-of-blobs (lean4-phylo-tree-of-blobs/docs/ADAPTED_SOURCES.md,
@@ -158,7 +158,7 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-kane2017"
     relationship: "dependency"
     note: >-
-      The formalization of Kane, Tao 2017, required at commit 8f60e69. The bound of its Theorem 1
+      The formalization of Kane, Tao 2017, which this repository requires. The bound of its Theorem 1
       and its exponent, behind the running time of ASTRAL-III, are stated in
       TobQmc/External/KaneTao2017 and proved from its theorems Kane2017.theorem1_finset and
       Kane2017.three_div_p_bounds.
