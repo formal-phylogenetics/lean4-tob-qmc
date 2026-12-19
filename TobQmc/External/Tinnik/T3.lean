@@ -12,7 +12,7 @@ levels at which the T3 test rejects on the sets with no cut-edge split, and the 
 on all sets of four taxa.
 
 Each result is stated in the source's terms, those of lean4-tinnik and of the libraries, and proved
-from the theorem of lean4-tinnik named in its docstring.
+from the theorem named in its docstring, of lean4-tinnik or of lean4-phylo-network.
 -/
 
 @[expose] public noncomputable section
@@ -26,10 +26,10 @@ namespace External.Tinnik
 variable {V E X : Type*} [Fintype X] [DecidableEq X]
 
 /-- A non-cut concordance factor (Definition 15 of Allman et al. 2023) is off model T3.
-lean4-tinnik proves it as `Tinnik.not_isT3Null_of_isNonCut`. -/
+lean4-phylo-network proves it, from lean4-tinnik, as `QuartetTests.not_isT3Null_of_isNonCut`. -/
 theorem not_isT3Null_of_isNonCut {p : QuartetTree X → ℝ} {q : Finset X}
     (h : Allman2023.IsNonCut p q) : ¬ IsT3Null p q :=
-  _root_.Tinnik.not_isT3Null_of_isNonCut h
+  QuartetTests.not_isT3Null_of_isNonCut h
 
 /-- **The levels of the proof of Theorem 4, for the T3 test**: at parameters where the T3 test can
 detect the sets with no cut-edge split, there are levels `α_m → 0` at which it rejects on them with
