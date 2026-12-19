@@ -31,19 +31,19 @@ rev = "7063fc7b1fc63446045324210ffbed01bec0950c"
 [[require]]
 name = "Allman2023"
 git = "https://github.com/formal-phylogenetics/lean4-allman2023"
-rev = "36eb19d6576ecbd5347b1fee777b819d734c4a1d"
+rev = "061e66997986844cb5ce3faca6ab44a20da9ab06"
 
 # TINNiK (Allman, Baños, Mitchell, Rhodes 2024), whose results this paper uses.
 [[require]]
 name = "Tinnik"
 git = "https://github.com/formal-phylogenetics/lean4-tinnik"
-rev = "76b35823ba82cd9a48cd6b76701e706b2ddd220d"
+rev = "6175f350297c3ed349905468f9057760fa3ead80"
 
 # Kane, Tao 2017, whose bound behind ASTRAL-III's running time this paper uses.
 [[require]]
 name = "Kane2017"
 git = "https://github.com/formal-phylogenetics/lean4-kane2017"
-rev = "e7df745361cbf48852f05784b9bc1f6e2d3dc176"
+rev = "057a30e64855518c77f7f508cade7ebdd8273089"
 
 [[require]]
 name = "mathlib"

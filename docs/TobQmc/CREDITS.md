@@ -23,6 +23,6 @@ TOB-QMC (Dai, Han, Molloy 2026), in Lean.
 - **Kane and Tao 2017 from lean4-kane2017** on 2026-12-06, by Claude (Opus 5.5) in Claude Code, at the maintainer's
   request: this repository requires [lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017), the formalization of Kane and Tao 2017, and
   the results of that paper that the proofs use, the bound of its Theorem 1 for finite sets and its exponent, are stated in
-  [`TobQmc/External/KaneTao2017/`](../../TobQmc/External/KaneTao2017) and proved from its theorems [`Kane2017.theorem1_finset`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/e7df745361cbf48852f05784b9bc1f6e2d3dc176/Kane2017/Section1/Theorem1.lean#L177) and
-  [`Kane2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/e7df745361cbf48852f05784b9bc1f6e2d3dc176/Kane2017/Section1/Theorem1.lean#L196), in place of this repository's own proof of the bound. The statements that the library uses
+  [`TobQmc/External/KaneTao2017/`](../../TobQmc/External/KaneTao2017) and proved from its theorems [`Kane2017.theorem1_finset`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/057a30e64855518c77f7f508cade7ebdd8273089/Kane2017/Section1/Theorem1.lean#L177) and
+  [`Kane2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/057a30e64855518c77f7f508cade7ebdd8273089/Kane2017/Section1/Theorem1.lean#L196), in place of this repository's own proof of the bound. The statements that the library uses
   keep their names and types. Time and effort: not tracked separately.

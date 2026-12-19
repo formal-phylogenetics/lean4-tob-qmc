@@ -235,17 +235,11 @@ theorem net_isPhylogenetic : net.IsPhylogenetic :=
   isPhylogenetic_of_down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel)
 
-theorem indegree_eq (v : Fin 17) : net.graph.indegree v = (univ.filter fun e => tgt e = v).card := by
-  rw [DirectedMultigraph.indegree, Set.ncard_eq_toFinset_card']
-  congr 1
-  ext e
-  simp [TreeOfBlobs.FinNetwork.net]
+theorem indegree_eq (v : Fin 17) : net.graph.indegree v = (univ.filter fun e => tgt e = v).card :=
+  net.graph.indegree_eq_card_filter v
 
-theorem outdegree_eq (v : Fin 17) : net.graph.outdegree v = (univ.filter fun e => src e = v).card := by
-  rw [DirectedMultigraph.outdegree, Set.ncard_eq_toFinset_card']
-  congr 1
-  ext e
-  simp [TreeOfBlobs.FinNetwork.net]
+theorem outdegree_eq (v : Fin 17) : net.graph.outdegree v = (univ.filter fun e => src e = v).card :=
+  net.graph.outdegree_eq_card_filter v
 
 /-- It is binary. -/
 theorem net_isBinary : net.IsBinary := by
